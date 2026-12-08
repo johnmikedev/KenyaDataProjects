@@ -1,6 +1,6 @@
 # Kenya's 47 counties in the 2019 census
 
-**[Interactive map](https://johnmikedev.github.io/Kenya_Data_Projects/05_County_Census/)**
+**[Interactive map](https://johnmikedev.github.io/KenyaDataProjects/CountyCensus/)**
 
 Population, towns, mobile phones, internet use and cooking fuel for every county, joined from five census tables and mapped.
 

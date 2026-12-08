@@ -2,15 +2,15 @@
 
 Five analysis projects on public Kenyan data. Each one has the raw data, the code that produces every number, and an interactive page with the charts.
 
-**Live pages: [johnmikedev.github.io/Kenya_Data_Projects](https://johnmikedev.github.io/Kenya_Data_Projects/)**
+**Live pages: [johnmikedev.github.io/KenyaDataProjects](https://johnmikedev.github.io/KenyaDataProjects/)**
 
 | Project | What I found | Tools | Data |
 | --- | --- | --- | --- |
-| [Maize prices](01_Maize_Prices) | Kisumu paid 26% more than Eldoret for the same bag of maize, month for month | SQL (DuckDB) | World Food Programme, 2006 to 2020 |
-| [Nairobi rainfall](02_Nairobi_Rainfall) | The 2019 short rains were almost seven times a normal season | SQL (DuckDB) | Open-Meteo / ERA5, 1981 to 2025 |
-| [Electricity mix](03_Electricity_Mix) | Geothermal overtook hydro in 2015 and now makes 46% of Kenya's power | Python, pandas | Our World in Data, 2000 to 2025 |
-| [Kenya vs East Africa](04_Kenya_vs_East_Africa) | Kenya leads its neighbours on income and power, and trails on youth jobs and life expectancy | Excel, Python | World Bank WDI, 1990 to 2025 |
-| [County census](05_County_Census) | 52% of people in Nairobi use the internet, against 7% in Turkana | Python, pandas, D3 | KNBS 2019 census |
+| [Maize prices](MaizePrices) | Kisumu paid 26% more than Eldoret for the same bag of maize, month for month | SQL (DuckDB) | World Food Programme, 2006 to 2020 |
+| [Nairobi rainfall](NairobiRainfall) | The 2019 short rains were almost seven times a normal season | SQL (DuckDB) | Open-Meteo / ERA5, 1981 to 2025 |
+| [Electricity mix](ElectricityMix) | Geothermal overtook hydro in 2015 and now makes 46% of Kenya's power | Python, pandas | Our World in Data, 2000 to 2025 |
+| [Kenya vs East Africa](KenyaVsEastAfrica) | Kenya leads its neighbours on income and power, and trails on youth jobs and life expectancy | Excel, Python | World Bank WDI, 1990 to 2025 |
+| [County census](CountyCensus) | 52% of people in Nairobi use the internet, against 7% in Turkana | Python, pandas, D3 | KNBS 2019 census |
 
 Every page has a hover tooltip on each chart, a table view of the numbers, and works on a phone. Add `?embed` to a page's address to get just the main chart, for embedding in another site.
 
