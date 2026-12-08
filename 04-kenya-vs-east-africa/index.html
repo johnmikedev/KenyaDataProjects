@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenya against its East African neighbours, 1990 to 2025 | Michael Macharia</title>
+<meta name="description" content="Excel and Python comparison of Kenya, Tanzania, Uganda, Rwanda and Ethiopia on ten World Bank indicators, from income and electricity to youth unemployment.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/04-kenya-vs-east-africa">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">Excel workbook and Python, on World Bank development indicators, 1990 to 2025</p>
+    <h1>Kenya leads its neighbours on income and power, and trails on youth jobs and life expectancy</h1>
+    <p>Kenya is East Africa's biggest economy, but "biggest" hides a lot. I lined it up against Tanzania, Uganda, Rwanda and Ethiopia on ten World Bank indicators to see where it's ahead, where it's behind, and how far each one has moved since 2000.</p>
+  </section>
+
+  <section class="panel main">
+    <h2 id="title1">Compare the five countries</h2>
+    <p class="sub" id="sub1"></p>
+    <div class="controls"><label for="ind">Indicator</label><select id="ind"></select></div>
+    <div id="leg1"></div>
+    <div class="chart" id="c1"></div>
+    <div id="t1"></div>
+  </section>
+
+  <div class="facts" id="facts"></div>
+
+  <section class="panel">
+    <h2>Scorecard</h2>
+    <p class="sub">Kenya's latest value, how far it has moved since 2000, and its rank among the five countries in the latest year all five report. No rank where a higher number isn't clearly better or worse.</p>
+    <div id="score"></div>
+    <p class="note">The same scorecard is in the <a href="kenya-vs-east-africa.xlsx">Excel workbook</a>, built from live formulas over one sheet per indicator.</p>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>I pulled twelve indicators from the World Bank's API for the five countries and the Sub-Saharan Africa average, 1990 to 2025, and used ten of them here. <code>build.py</code> reshapes each indicator into a year-by-country table, works out the scorecard, and writes the Excel workbook with openpyxl.</p>
+    <p>In the workbook every scorecard cell is a formula: <code>INDEX</code> and <code>MATCH</code> pull the right year from each indicator's sheet, <code>RANK</code> places Kenya among the five, and a second <code>INDEX/MATCH</code> on the max or min names the leader. Each indicator sheet has its own line chart.</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>Ranks use the latest year all five countries report, which is 2024 for most indicators. A country that publishes later can look worse just by being older.</li>
+      <li>GDP per person is in current US dollars, so it moves with exchange rates as well as with the economy.</li>
+      <li>Youth unemployment is an ILO model estimate. It counts people looking for work, so it misses young people stuck in informal or part-time jobs.</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install pandas openpyxl</code>, then <code>python build.py</code> in this folder. It rebuilds the workbook and every number on this page.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: World Bank, World Development Indicators (CC BY 4.0), downloaded December 2026. Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+fetch("dashboard.json").then((r) => r.json()).then((d) => {
+  const C = window.Charts;
+  const sel = document.getElementById("ind");
+  d.indicators.forEach((ind, i) => { const o = document.createElement("option"); o.value = i; o.textContent = ind.name; sel.append(o); });
+  const fmtFor = (ind) => {
+    if (ind.unit === "US$") return (v) => "$" + d3.format(",")(Math.round(v));
+    if (ind.unit === "years") return (v) => v.toFixed(1) + " years";
+    if (ind.unit.startsWith("%")) return (v) => v.toFixed(1) + "%";
+    return (v) => d3.format(",.1f")(v);
+  };
+  function draw() {
+    const ind = d.indicators[+sel.value], f = fmtFor(ind);
+    document.getElementById("title1").textContent = ind.name;
+    document.getElementById("sub1").textContent = ind.unit.charAt(0).toUpperCase() + ind.unit.slice(1) + ". Hover or use the arrow keys to read a year.";
+    C.line(document.getElementById("c1"), {
+      xType: "year", yFmt: (v) => (ind.unit === "US$" ? "$" + d3.format(",")(v) : d3.format(",")(v)), tipFmt: f, endLabels: true,
+      yZero: ind.id === "SP.DYN.LE00.IN" ? false : undefined,
+      legendEl: document.getElementById("leg1"), tableEl: document.getElementById("t1"),
+      series: d.countries.map((c, i) => ({
+        name: c,
+        values: ind.years.map((y, j) => [y, ind.values[c][j]]),
+        slot: i, muted: c === "Sub-Saharan Africa", width: c === "Kenya" ? 3 : undefined,
+      })),
+      legendMuted: true, labelMuted: true,
+    });
+  }
+  sel.addEventListener("change", draw); draw();
+
+  const s = Object.fromEntries(d.scorecard.map((r) => [r.indicator, r]));
+  const gdp = s["GDP per person"], el = s["Access to electricity"], yu = s["Youth unemployment"];
+  const facts = [
+    [(gdp.kenya / gdp.kenya_2000).toFixed(1) + "x", `GDP per person since 2000, from $${Math.round(gdp.kenya_2000)} to $${d3.format(",")(Math.round(gdp.kenya))}`],
+    [`${Math.round(el.kenya_2000)}% to ${Math.round(el.kenya)}%`, `of Kenyans with electricity, 2000 to ${el.year}`],
+    [yu.kenya.toFixed(1) + "%", `youth unemployment in ${yu.year}, ${yu.rank_of_5 === 4 ? "fourth" : yu.rank_of_5} of five, against ${yu.kenya_2000.toFixed(1)}% in 2000`],
+  ];
+  const fe = document.getElementById("facts");
+  facts.forEach(([b, t]) => { const div = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const sp = document.createElement("span"); sp.textContent = t; div.append(bb, sp); fe.append(div); });
+
+  const n1 = d3.format(",.1f");
+  C.table(document.getElementById("score"), ["Indicator", "Year", "Kenya", "In 2000", "Change", "Sub-Saharan Africa", "Rank of 5", "Best of 5"],
+    d.scorecard.map((r) => [r.indicator + " (" + r.unit + ")", r.year, n1(r.kenya), r.kenya_2000 == null ? "" : n1(r.kenya_2000), r.change_since_2000 == null ? "" : (r.change_since_2000 > 0 ? "+" : "") + n1(r.change_since_2000), r.region_avg == null ? "" : n1(r.region_avg), r.rank_of_5 ?? "n/a", r.best_of_5 ?? "n/a"]));
+  const det = document.querySelector("#score details"); det.replaceWith(det.querySelector(".scroll"));
+  document.querySelector("#score .scroll").style.maxHeight = "none";
+});
+</script>
+</body>
+</html>

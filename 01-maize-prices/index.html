@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maize prices across Kenya's markets, 2006 to 2020 | Michael Macharia</title>
+<meta name="description" content="SQL analysis of World Food Programme maize prices in Kenya: how much more a bag costs away from the maize belt, and what drylands pay.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/01-maize-prices">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">SQL in DuckDB, on World Food Programme market prices, 2006 to 2020</p>
+    <h1>Kisumu paid 26% more than Eldoret for the same bag of maize</h1>
+    <p>Eldoret sits in Kenya's maize belt. Every other big market buys its maize from somewhere and pays for the trip. I compared wholesale prices month by month to see how big that gap is, when it blew up, and what people in the drylands pay at the shop.</p>
+  </section>
+
+  <section class="panel main">
+    <h2>Wholesale price of a 90 kg bag of white maize</h2>
+    <p class="sub">Monthly, Kenyan shillings. Hover or use the arrow keys to read each month.</p>
+    <div class="controls" id="mkts" aria-label="Markets to show"></div>
+    <div class="chart" id="c1"></div>
+    <div id="t1"></div>
+    <p class="note">Every market peaked in 2017, after a dry end to 2016. The 2016 short rains brought Nairobi about half its usual rain (see the Nairobi rainfall project).</p>
+  </section>
+
+  <div class="facts" id="facts"></div>
+
+  <section class="panel">
+    <h2>How much more each city paid than Eldoret</h2>
+    <p class="sub">Average gap over the months both markets had a price, as a percentage of the Eldoret price.</p>
+    <div class="chart" id="c2"></div>
+    <div id="t2"></div>
+  </section>
+
+  <section class="panel">
+    <h2>What the drylands pay at the shop</h2>
+    <p class="sub">Retail price per kg in four arid and semi-arid markets, against the Eldoret wholesale price per kg (the bag price divided by 90). Retail includes the shopkeeper's margin, so part of the gap is normal mark-up rather than distance.</p>
+    <div class="controls"><label for="aridPick">Market</label><select id="aridPick"></select></div>
+    <div id="leg3"></div>
+    <div class="chart" id="c3"></div>
+    <div id="t3"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Retail price in each dryland market, as a multiple of Eldoret wholesale</h2>
+    <p class="sub">Average across all shared months. 1.0 would mean the same price per kg.</p>
+    <div class="chart" id="c4"></div>
+    <div id="t4"></div>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>The data is the World Food Programme's market price file for Kenya, published on the Humanitarian Data Exchange. It has 29,543 price records from 227 markets. I kept maize only and loaded it into DuckDB.</p>
+    <p>After the load script, five queries do the work, each in its own file in <code>sql/</code>: yearly averages, the gap against Eldoret month by month, the dearest month in each market, the dryland comparison, and a coverage check. The coverage check found the four wholesale series start in January 2006 and end between October 2019 and March 2020, with one to four missing months each, so nothing had to be filled in.</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>WFP's long wholesale series stops in early 2020. Prices from 2021 on come from different market sites, so I left them out of the comparison rather than splice two series together.</li>
+      <li>The dryland figures compare a retail price with a wholesale one. That overstates the transport cost by the retail margin, which this data can't separate out.</li>
+      <li>Prices are nominal shillings, not adjusted for inflation. The gaps are measured within the same month, so inflation doesn't affect them.</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install duckdb pandas</code>, then <code>python run.py</code> in this folder. Every number on this page comes from the files it writes to <code>outputs/</code>.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: World Food Programme, Kenya food prices, via the Humanitarian Data Exchange (CC BY-IGO). Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+fetch("dashboard.json").then((r) => r.json()).then((d) => {
+  const C = window.Charts, f0 = d3.format(","), kes = (v) => "KES " + f0(Math.round(v));
+  const names = Object.keys(d.wholesale_bag);
+  const order = ["Kisumu", "Nairobi", "Mombasa", "Eldoret"].filter((n) => names.includes(n));
+  const on = new Set(order);
+  const box = document.getElementById("mkts");
+  order.forEach((n) => {
+    const lab = document.createElement("label"); lab.className = "check";
+    const inp = document.createElement("input"); inp.type = "checkbox"; inp.checked = true;
+    inp.addEventListener("change", () => { inp.checked ? on.add(n) : on.delete(n); if (!on.size) { on.add(n); inp.checked = true; } draw1(); });
+    const key = document.createElement("i"); key.className = "key"; key.style.background = C.color(order.indexOf(n));
+    lab.append(inp, key, document.createTextNode(n)); box.append(lab);
+  });
+  // Colour follows the market, never its position in the current selection.
+  const slot = Object.fromEntries(order.map((n, i) => [n, i]));
+  function draw1() {
+    C.line(document.getElementById("c1"), {
+      xType: "time", xName: "Month", yFmt: (v) => f0(v), tipFmt: kes,
+      tableEl: document.getElementById("t1"),
+      series: order.filter((n) => on.has(n)).map((n) => ({ name: n, slot: slot[n], values: d.wholesale_bag[n] })),
+    });
+  }
+  draw1();
+
+  const gap = d.gap_vs_eldoret, nai = gap.find((g) => g.market === "Nairobi");
+  const spike = d.spikes.reduce((a, b) => (b.peak_bag_kes > a.peak_bag_kes ? b : a));
+  const lod = d.arid.find((a) => a.market === "Lodwar");
+  const facts = [
+    [kes(spike.peak_bag_kes), `the dearest bag on record, in ${spike.market}, ${d3.timeFormat("%B %Y")(new Date(spike.peak_month + "-15"))}`],
+    [Math.round(nai.pct_months_dearer) + "%", "of months where a bag cost more in Nairobi than in Eldoret"],
+    [lod.times_eldoret.toFixed(1) + "x", "the Eldoret wholesale price per kg, paid at the shop in Lodwar on average"],
+  ];
+  const fe = document.getElementById("facts");
+  facts.forEach(([b, s]) => { const div = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const sp = document.createElement("span"); sp.textContent = s; div.append(bb, sp); fe.append(div); });
+
+  C.hbars(document.getElementById("c2"), {
+    items: gap.map((g) => ({ label: g.market, value: g.avg_gap_pct, color: C.color(slot[g.market]), note: `${kes(g.avg_gap_kes)} a bag on average` })),
+    fmt: (v) => v.toFixed(1) + "%", valueName: "Dearer than Eldoret", labelName: "Market", tableEl: document.getElementById("t2"),
+  });
+
+  const pick = document.getElementById("aridPick");
+  d.arid.forEach((a) => { const o = document.createElement("option"); o.value = o.textContent = a.market; pick.append(o); });
+  const eldKg = d.wholesale_bag.Eldoret.map(([m, p]) => [m, +(p / 90).toFixed(2)]);
+  function draw3() {
+    const m = pick.value;
+    C.line(document.getElementById("c3"), {
+      xType: "time", xName: "Month", yFmt: (v) => f0(v), tipFmt: (v) => "KES " + v.toFixed(1) + " per kg", endLabels: true, yZero: true,
+      legendEl: document.getElementById("leg3"), tableEl: document.getElementById("t3"),
+      series: [
+        { name: m + " retail", slot: 1, values: d.retail_kg[m].filter(([mo]) => mo <= "2020-03") },
+        { name: "Eldoret wholesale", slot: 3, values: eldKg },
+      ],
+    });
+  }
+  pick.addEventListener("change", draw3); draw3();
+
+  C.hbars(document.getElementById("c4"), {
+    items: d.arid.map((a) => ({ label: a.market, value: a.times_eldoret, color: C.color(1), note: `KES ${a.avg_retail_kg} vs ${a.avg_eldoret_wholesale_kg} per kg` })),
+    fmt: (v) => v.toFixed(2) + "x", refValue: 1, valueName: "Times Eldoret wholesale", labelName: "Market", tableEl: document.getElementById("t4"),
+  });
+});
+</script>
+</body>
+</html>

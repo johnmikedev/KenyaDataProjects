@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>45 years of Nairobi rain, 1981 to 2025 | Michael Macharia</title>
+<meta name="description" content="SQL analysis of daily Nairobi weather from 1981 to 2025: the long and short rains, the record 2019 season, and a city warming by 0.4 °C a decade.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/02-nairobi-rainfall">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">SQL in DuckDB, on 16,436 days of Open-Meteo weather data for central Nairobi</p>
+    <h1>Nairobi's 2019 short rains were almost seven times a normal season</h1>
+    <p>Kenya plans planting, water and power around two rainy seasons: the long rains from March to May and the short rains from October to December. I split 45 years of daily rain into those seasons to see how steady they really are, and checked what happened to temperature over the same years.</p>
+  </section>
+
+  <section class="panel main">
+    <h2>Rain in each year, by season</h2>
+    <p class="sub">Millimetres. Click or press Enter on a year to see how its rain built up day by day.</p>
+    <div id="leg1"></div>
+    <div class="chart" id="c1"></div>
+    <div id="t1"></div>
+  </section>
+
+  <div class="facts" id="facts"></div>
+
+  <section class="panel">
+    <h2 id="cumTitle">How the year's rain built up</h2>
+    <p class="sub">Running total from 1 January, against the average year from 1981 to 2025.</p>
+    <div class="controls"><label for="yearPick">Year</label><select id="yearPick"></select></div>
+    <div id="leg2"></div>
+    <div class="chart" id="c2"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Average daytime high and night-time low, by year</h2>
+    <p class="sub">°C. Highs have climbed about 0.4 °C a decade. Lows have barely moved.</p>
+    <div id="leg3"></div>
+    <div class="chart" id="c3"></div>
+    <div id="t3"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Each decade at a glance</h2>
+    <p class="sub">Yearly averages. Heavy rain days are days with 20 mm or more. 2021 to 2025 is a half decade.</p>
+    <div id="decades"></div>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>The weather comes from Open-Meteo's historical API, which serves the ERA5 reanalysis from the European Centre for Medium-Range Weather Forecasts. I pulled daily rain and daily high and low temperature for central Nairobi from 1 January 1981 to 31 December 2025 and loaded it into DuckDB.</p>
+    <p>The SQL files in <code>sql/</code> split each year into the long rains, the short rains and the rest, rank the wettest and driest seasons against the median, roll the years up by decade, fit a straight-line temperature trend with <code>REGR_SLOPE</code>, and check that no day is missing. All 16,436 days are there with no gaps.</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>ERA5 is a model of the weather fitted to observations, on a grid about 25 km wide. It's consistent over time, which suits trends, but it isn't a rain gauge reading. A single station in the city could record more or less.</li>
+      <li>The temperature trend is a straight line through 45 yearly averages. For highs it explains 57% of the year-to-year variation. For lows it explains almost none, so I wouldn't claim a trend there.</li>
+      <li>Seasons are fixed calendar months. In years when the rains start early or late, some rain lands in "rest of year".</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install duckdb pandas</code>, then <code>python run.py</code> in this folder. Every number on this page comes from the files it writes to <code>outputs/</code>.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: Open-Meteo historical weather API (CC BY 4.0), ERA5 reanalysis by ECMWF / Copernicus Climate Change Service. Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+fetch("dashboard.json").then((r) => r.json()).then((d) => {
+  const C = window.Charts, mm = (v) => d3.format(",")(Math.round(v)) + " mm";
+  const keys = ["Long rains", "Short rains", "Rest of year"];
+  const pick = document.getElementById("yearPick");
+  d.years.slice().reverse().forEach((y) => { const o = document.createElement("option"); o.value = o.textContent = y; pick.append(o); });
+  pick.value = 2019;
+
+  C.stackedBars(document.getElementById("c1"), {
+    years: d.years, keys,
+    data: { "Long rains": d.long_rains, "Short rains": d.short_rains, "Rest of year": d.rest },
+    colors: [C.color(0), C.color(1), C.css("--muted-line")],
+    fmt: mm, legendEl: document.getElementById("leg1"), tableEl: document.getElementById("t1"),
+    onPick: (y) => { pick.value = y; drawCum(); document.getElementById("c2").scrollIntoView({ behavior: "smooth", block: "center" }); },
+  });
+
+  // Median short rains, to state 2019 against it.
+  const sorted = d.short_rains.slice().sort((a, b) => a - b), mid = sorted.length / 2;
+  const median = sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2;
+  const s19 = d.short_rains[d.years.indexOf(2019)];
+  const decade = d.decades.reduce((a, b) => (b.avg_rain_mm > a.avg_rain_mm ? b : a));
+  const facts = [
+    [mm(s19), `fell in the 2019 short rains, against a median of ${mm(median)}`],
+    ["+" + d.trend.tmax_c_per_decade.toFixed(1) + " °C", "a decade on the average daytime high since 1981"],
+    [mm(decade.avg_rain_mm), `a year on average in ${decade.period.replace("-", " to ")}, the wettest decade`],
+  ];
+  const fe = document.getElementById("facts");
+  facts.forEach(([b, s]) => { const div = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const sp = document.createElement("span"); sp.textContent = s; div.append(bb, sp); fe.append(div); });
+
+  // Average running total across all years, day by day (first 365 days).
+  const avg = d3.range(365).map((i) => d3.mean(Object.values(d.cumulative), (c) => c[Math.min(i, c.length - 1)]));
+  const dayLabel = (i) => d3.timeFormat("%-d %b")(new Date(2001, 0, 1 + i));
+  function drawCum() {
+    const y = +pick.value, c = d.cumulative[y];
+    document.getElementById("cumTitle").textContent = `How ${y}'s rain built up`;
+    C.line(document.getElementById("c2"), {
+      xType: "year", xTipFmt: dayLabel, yFmt: (v) => d3.format(",")(v), tipFmt: mm, endLabels: true, yZero: true,
+      legendEl: document.getElementById("leg2"),
+      series: [
+        { name: String(y), slot: 0, values: c.slice(0, 365).map((v, i) => [i, v]) },
+        { name: "Average year", muted: true, labelMuted: true, values: avg.map((v, i) => [i, +v.toFixed(1)]) },
+      ],
+      legendMuted: true, labelMuted: true,
+    });
+    // Month names on the x axis instead of day numbers.
+    const svg = document.querySelector("#c2 svg");
+    svg && svg.querySelectorAll("g.tick text").forEach((t) => { const n = +t.textContent.replace(/,/g, ""); if (t.closest("g[transform*='translate(0,']") && !isNaN(n) && t.parentNode.parentNode.querySelector(".domain")) t.textContent = dayLabel(n); });
+  }
+  pick.addEventListener("change", drawCum);
+  drawCum();
+
+  C.line(document.getElementById("c3"), {
+    xType: "year", yZero: false, yFmt: (v) => v + " °C", tipFmt: (v) => v.toFixed(1) + " °C", endLabels: true,
+    legendEl: document.getElementById("leg3"), tableEl: document.getElementById("t3"),
+    series: [
+      { name: "Average high", slot: 1, values: d.years.map((y, i) => [y, d.tmax[i]]) },
+      { name: "Average low", slot: 0, values: d.years.map((y, i) => [y, d.tmin[i]]) },
+    ],
+  });
+
+  C.table(document.getElementById("decades"), ["Years", "Rain a year", "Heavy rain days", "Average high", "Average low"],
+    d.decades.map((x) => [x.period.replace("-", " to "), mm(x.avg_rain_mm), x.avg_heavy_days.toFixed(1), x.avg_tmax_c.toFixed(1) + " °C", x.avg_tmin_c.toFixed(1) + " °C"]));
+  const det = document.querySelector("#decades details"); det.replaceWith(det.querySelector(".scroll"));
+});
+</script>
+</body>
+</html>

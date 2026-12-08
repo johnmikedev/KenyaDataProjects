@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Michael Macharia | Data projects on Kenya</title>
+<meta name="description" content="Five data analysis projects on public Kenyan data, each with interactive charts, the code and the raw data: maize prices, Nairobi rainfall, the electricity grid, East African development and the 2019 census.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .intro { padding: 64px 0 36px; }
+  .intro h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 18px; }
+  .intro p { margin: 0 0 10px; max-width: 60ch; color: var(--ink-2); }
+  .intro .links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 16px; }
+  .work { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .work li { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 32px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
+  .work .meta { color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+  .work .meta b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  .work h2 { font-size: 23px; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .work h2 a { color: var(--ink); text-decoration: none; }
+  .work h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .work p { margin: 0 0 10px; color: var(--ink-2); max-width: 64ch; }
+  .work .go { display: flex; gap: 20px; font-size: 15px; }
+  @media (max-width: 720px) { .work li { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="intro">
+    <h1>Michael Macharia</h1>
+    <p>I'm a data analyst in Nairobi. I work in SQL, Python, Excel and Power BI, and I build <a href="https://datafolio.online">Datafolio</a>, a portfolio builder for data analysts.</p>
+    <p>These are five projects on public Kenyan data. Each page has interactive charts and a short write-up, and links to the code and the raw data so you can run it yourself.</p>
+    <div class="links">
+      <a href="https://github.com/johnmikedev/kenya-data-projects">Code on GitHub</a>
+      <a href="https://www.linkedin.com/in/michael-macharia-82a731415/">LinkedIn</a>
+      <a href="https://datafolio.online">Datafolio</a>
+    </div>
+  </section>
+
+  <ul class="work">
+    <li>
+      <div class="meta"><b>Maize prices</b>SQL, DuckDB<br>World Food Programme, 2006 to 2020</div>
+      <div>
+        <h2><a href="01-maize-prices/">Kisumu paid 26% more than Eldoret for the same bag of maize</a></h2>
+        <p>Month-by-month wholesale prices in four big markets, the 2017 spike, and what dryland towns like Lodwar pay at the shop.</p>
+        <div class="go"><a href="01-maize-prices/">See the charts</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/01-maize-prices">Code and data</a></div>
+      </div>
+    </li>
+    <li>
+      <div class="meta"><b>Nairobi rainfall</b>SQL, DuckDB<br>Open-Meteo (ERA5), 1981 to 2025</div>
+      <div>
+        <h2><a href="02-nairobi-rainfall/">Nairobi's 2019 short rains were almost seven times a normal season</a></h2>
+        <p>45 years of daily weather split into the long and short rains, the wettest and driest seasons, and a daytime high rising about 0.4 °C a decade.</p>
+        <div class="go"><a href="02-nairobi-rainfall/">See the charts</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/02-nairobi-rainfall">Code and data</a></div>
+      </div>
+    </li>
+    <li>
+      <div class="meta"><b>Electricity</b>Python, pandas<br>Our World in Data, 2000 to 2025</div>
+      <div>
+        <h2><a href="03-electricity-mix/">Almost half of Kenya's electricity now comes from underground heat</a></h2>
+        <p>How geothermal overtook hydro in 2015, how oil fell from 60% of the grid to 10%, and how Kenya compares with its neighbours, other big African grids and the world.</p>
+        <div class="go"><a href="03-electricity-mix/">See the charts</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/03-electricity-mix">Code and data</a></div>
+      </div>
+    </li>
+    <li>
+      <div class="meta"><b>East Africa</b>Excel, Python<br>World Bank, 1990 to 2025</div>
+      <div>
+        <h2><a href="04-kenya-vs-east-africa/">Kenya leads its neighbours on income and power, and trails on youth jobs and life expectancy</a></h2>
+        <p>Ten development indicators for Kenya, Tanzania, Uganda, Rwanda and Ethiopia, with a scorecard built from formulas in an Excel workbook.</p>
+        <div class="go"><a href="04-kenya-vs-east-africa/">See the charts</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/04-kenya-vs-east-africa">Code and data</a></div>
+      </div>
+    </li>
+    <li>
+      <div class="meta"><b>2019 census</b>Python, pandas, D3<br>Kenya National Bureau of Statistics</div>
+      <div>
+        <h2><a href="05-county-census/">In Nairobi half of people use the internet. In Turkana, one in fifteen.</a></h2>
+        <p>A county map of population, towns, phones, internet use and cooking fuel, and the county table that turned out to be wrong by 578,000 people.</p>
+        <div class="go"><a href="05-county-census/">See the map</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/05-county-census">Code and data</a></div>
+      </div>
+    </li>
+  </ul>
+</main>
+<footer class="site-foot"><div class="wrap">All data is public and credited on each project page. Code is MIT licensed.</div></footer>
+</body>
+</html>

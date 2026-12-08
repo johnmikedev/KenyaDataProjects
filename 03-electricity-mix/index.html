@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenya's electricity mix, 2000 to 2025 | Michael Macharia</title>
+<meta name="description" content="Python analysis of where Kenya's electricity comes from: geothermal overtook hydro in 2015 and now makes almost half of all power.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/03-electricity-mix">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">Python and pandas, on Our World in Data's energy dataset, 2000 to 2025</p>
+    <h1 id="h1">Almost half of Kenya's electricity now comes from underground heat</h1>
+    <p>In 2000 most of Kenya's power came from oil and from dams that ran low in a drought. I traced each source year by year to see how the grid changed, when geothermal took over, and how Kenya compares with its neighbours.</p>
+  </section>
+
+  <section class="panel main">
+    <h2>Where Kenya's electricity came from</h2>
+    <p class="sub">Each year's generation, split by source. Hover or use the arrow keys to read a year.</p>
+    <div class="controls"><div class="seg" role="group" aria-label="Units">
+      <button type="button" data-mode="abs" aria-pressed="true">Terawatt-hours</button>
+      <button type="button" data-mode="share" aria-pressed="false">Share of total</button>
+    </div></div>
+    <div id="leg1"></div>
+    <div class="chart" id="c1"></div>
+    <div id="t1"></div>
+  </section>
+
+  <div class="facts" id="facts"></div>
+
+  <section class="panel">
+    <h2>Hydro output, change on the year before</h2>
+    <p class="sub">Dams still give a fifth of the power, and their output swings with the rain. Bars show years hydro fell by more than 10%.</p>
+    <div class="chart" id="c2"></div>
+    <div id="t2"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Share of electricity from low-carbon sources</h2>
+    <p class="sub">Renewables plus nuclear, latest year each country reports (2024 or 2025). Kenya in blue.</p>
+    <div class="chart" id="c3"></div>
+    <div id="t3"></div>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>Our World in Data publishes a single energy file built from the Energy Institute's Statistical Review and Ember's electricity data. I kept Kenya, four neighbours, three other large African grids, Africa and the world, then worked through it in pandas in <code>analysis.py</code>.</p>
+    <p>The script turns generation into shares, finds the first year geothermal produced more than hydro, measures hydro's change on the year before, and ranks the comparison countries on their latest year.</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>OWID groups geothermal with tidal and wave power as "other renewables". Kenya has no tidal or wave plants, so I label that line geothermal.</li>
+      <li>This is power generated, not power used. It doesn't count imports from Ethiopia and Uganda or what's lost on the lines.</li>
+      <li>Hydro output depends on rain over the catchments upstream of the dams, not on the rain in Nairobi, so I haven't tied it to the rainfall project directly.</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install pandas</code>, then <code>python analysis.py</code> in this folder. Every number on this page comes from the files it writes to <code>outputs/</code>.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: Our World in Data, energy dataset (CC BY 4.0), from the Energy Institute Statistical Review of World Energy and Ember. Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+fetch("dashboard.json").then((r) => r.json()).then((d) => {
+  const C = window.Charts;
+  let mode = "abs";
+  const draw = () => C.stackedArea(document.getElementById("c1"), {
+    years: d.years, keys: d.sources, data: d.twh, mode, unit: "TWh",
+    legendEl: document.getElementById("leg1"), tableEl: document.getElementById("t1"),
+  });
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    draw();
+  }));
+  draw();
+
+  const last = d.years.length - 1, tot = d.total[last];
+  const share = (k, i) => (100 * d.twh[k][i]) / d.sources.reduce((a, s) => a + d.twh[s][i], 0);
+  const facts = [
+    [share("Geothermal", last).toFixed(0) + "%", `of electricity from geothermal in ${d.years[last]}, up from ${share("Geothermal", 0).toFixed(0)}% in ${d.years[0]}`],
+    [String(d.first_geo_over_hydro), "the first year geothermal produced more power than hydro"],
+    [share("Oil", last).toFixed(0) + "%", `from oil in ${d.years[last]}, down from ${share("Oil", 0).toFixed(0)}% in ${d.years[0]}`],
+  ];
+  const fe = document.getElementById("facts");
+  facts.forEach(([b, s]) => { const div = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const sp = document.createElement("span"); sp.textContent = s; div.append(bb, sp); fe.append(div); });
+
+  const dips = d.years.map((y, i) => ({ y, v: d.hydro_change[i] })).filter((x) => x.v != null && x.v < -10).sort((a, b) => a.y - b.y);
+  C.hbars(document.getElementById("c2"), {
+    items: dips.map((x) => ({ label: String(x.y), value: x.v, color: C.color(1) })),
+    fmt: (v) => v.toFixed(1) + "%", valueName: "Change in hydro output", labelName: "Year", tableEl: document.getElementById("t2"),
+  });
+
+  C.hbars(document.getElementById("c3"), {
+    items: d.peers.map((p) => ({ label: p.country, value: p.low_carbon_share_elec, color: p.country === "Kenya" ? C.color(0) : C.css("--muted-line"), note: `${p.year}, ${p.electricity_generation} TWh generated` })),
+    fmt: (v) => v.toFixed(0) + "%", valueName: "Low-carbon share", labelName: "Country", tableEl: document.getElementById("t3"),
+  });
+});
+</script>
+</body>
+</html>

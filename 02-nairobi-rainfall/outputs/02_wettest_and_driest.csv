@@ -1,0 +1,21 @@
+season,kind,year,rain_mm,season_median_mm,vs_median
+Long rains (Mar to May),driest,2022,134.9,293.1,0.46
+Long rains (Mar to May),driest,2011,113.6,293.1,0.39
+Long rains (Mar to May),driest,2009,113.1,293.1,0.39
+Long rains (Mar to May),driest,1993,98.3,293.1,0.34
+Long rains (Mar to May),driest,2000,92.6,293.1,0.32
+Long rains (Mar to May),wettest,2020,752.6,293.1,2.57
+Long rains (Mar to May),wettest,2018,558.7,293.1,1.91
+Long rains (Mar to May),wettest,1988,537.4,293.1,1.83
+Long rains (Mar to May),wettest,1981,519.0,293.1,1.77
+Long rains (Mar to May),wettest,1990,430.5,293.1,1.47
+Short rains (Oct to Dec),driest,2000,91.5,178.7,0.51
+Short rains (Oct to Dec),driest,1993,85.9,178.7,0.48
+Short rains (Oct to Dec),driest,1987,80.7,178.7,0.45
+Short rains (Oct to Dec),driest,2007,79.7,178.7,0.45
+Short rains (Oct to Dec),driest,1998,67.5,178.7,0.38
+Short rains (Oct to Dec),wettest,2019,1217.5,178.7,6.81
+Short rains (Oct to Dec),wettest,1997,341.9,178.7,1.91
+Short rains (Oct to Dec),wettest,2018,309.6,178.7,1.73
+Short rains (Oct to Dec),wettest,2006,281.2,178.7,1.57
+Short rains (Oct to Dec),wettest,1982,280.1,178.7,1.57

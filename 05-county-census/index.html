@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kenya's 47 counties in the 2019 census | Michael Macharia</title>
+<meta name="description" content="Interactive map of the 2019 Kenya census by county: population, density, towns, mobile phones, internet use and cooking fuel.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+<style>
+  .mapgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side h3 { font-size: 15px; margin: 4px 0 6px; }
+  .side ol { margin: 0 0 16px; padding-left: 22px; font-size: 14.5px; }
+  .side li { padding: 2px 0; font-variant-numeric: tabular-nums; }
+  .side li span { color: var(--ink-2); }
+  @media (max-width: 820px) { .mapgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/kenya-data-projects/tree/main/05-county-census">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">Python, pandas and D3, on the 2019 Kenya Population and Housing Census</p>
+    <h1>In Nairobi half of people use the internet. In Turkana, one in fifteen.</h1>
+    <p>The 2019 census counted 47.6 million Kenyans across 47 counties and asked about phones, the internet and how each household cooks. I joined five census tables on county name and mapped them, to see how far apart the counties are and what moves together.</p>
+  </section>
+
+  <section class="panel main">
+    <h2 id="mtitle">Use the internet</h2>
+    <p class="sub" id="msub"></p>
+    <div class="controls"><label for="metric">Show</label><select id="metric"></select></div>
+    <div class="mapgrid">
+      <div class="chart" id="map"></div>
+      <div class="side" id="side"></div>
+    </div>
+    <p class="note">Shading splits the 47 counties into six equal-sized groups, light to dark. Hover or tab to a county for its figure.</p>
+  </section>
+
+  <div class="facts" id="facts"></div>
+
+  <section class="panel">
+    <h2>Where the gap between men and women online is widest</h2>
+    <p class="sub">Percentage points between the share of men and the share of women using the internet. In no county were women online as much as men.</p>
+    <div class="chart" id="c2"></div>
+    <div id="t2"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Every county</h2>
+    <p class="sub">Sorted by population.</p>
+    <div id="all"></div>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>The census tables come from the Kenya National Bureau of Statistics reports, Volumes II and IV, as published in machine-readable form by the rKenyaCensus project. I used the county rows from five tables: population, households, area and density; urban population; mobile phone ownership; internet and computer use; and main cooking fuel.</p>
+    <p><code>analysis.py</code> joins them on county name, checks the 47 county populations add up to the national 47,564,296, and computes the shares and the correlations. County names don't match across sources ("Nairobi City" against "Nairobi", "Taita/Taveta" against "Taita Taveta", a misspelt "Elegeyo-Marakwet" in the boundary file), so I normalise names first and fail loudly if any county doesn't match.</p>
+    <p>I first tried a county table from Wikipedia. Its populations added up to 578,000 more than the census total. The difference was all in one county: Turkana was listed at 1,504,976 instead of the census figure of 926,976. That's why the numbers here come straight from the census tables.</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>Phone and internet figures cover people aged 3 and over, so they're slightly higher among adults.</li>
+      <li>Internet use and cooking with LPG are correlated at 0.95 across counties. Both follow income and towns. Neither causes the other.</li>
+      <li>This is 2019. Phone and internet use have grown since, unevenly.</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install pandas shapely</code>, then <code>python analysis.py</code> in this folder.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volumes II and IV, via the rKenyaCensus package. County boundaries: kenya-election-data by Mikel Maron. Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+Promise.all([fetch("dashboard.json").then((r) => r.json()), fetch("counties.min.geojson").then((r) => r.json())]).then(([d, geo]) => {
+  const C = window.Charts, f0 = d3.format(","), pct = (v) => v.toFixed(1) + "%";
+  const METRICS = [
+    { id: "internet_pct", name: "Use the internet", sub: "Share of people aged 3 and over who used the internet.", fmt: pct },
+    { id: "phone_pct", name: "Own a mobile phone", sub: "Share of people aged 3 and over who own a mobile phone.", fmt: pct },
+    { id: "lpg_pct", name: "Cook with gas (LPG)", sub: "Share of households whose main cooking fuel is LPG.", fmt: pct },
+    { id: "firewood_pct", name: "Cook with firewood", sub: "Share of households whose main cooking fuel is firewood.", fmt: pct },
+    { id: "urban_pct", name: "Live in towns", sub: "Share of people counted in urban areas.", fmt: pct },
+    { id: "density_per_km2", name: "People per square km", sub: "Population divided by land area.", fmt: (v) => f0(v) },
+    { id: "population", name: "Population", sub: "People counted on census night, 24 to 25 August 2019.", fmt: (v) => f0(v) },
+  ];
+  const sel = document.getElementById("metric");
+  METRICS.forEach((m, i) => { const o = document.createElement("option"); o.value = i; o.textContent = m.name; sel.append(o); });
+  const key = (c) => c.county.toUpperCase().replace(/['’]/g, "").replace(/[\s/\-]+/g, " ").replace("NAIROBI CITY", "NAIROBI");
+
+  function draw() {
+    const m = METRICS[+sel.value];
+    document.getElementById("mtitle").textContent = m.name;
+    document.getElementById("msub").textContent = m.sub;
+    C.choropleth(document.getElementById("map"), {
+      geo, legendTitle: m.name, fmt: m.fmt,
+      rows: d.counties.map((c) => ({ key: key(c), name: c.county, value: c[m.id], extra: m.id === "population" ? [] : [{ label: "Population", value: f0(c.population) }] })),
+    });
+    const side = document.getElementById("side");
+    side.replaceChildren();
+    const sorted = d.counties.slice().sort((a, b) => b[m.id] - a[m.id]);
+    [["Highest", sorted.slice(0, 5)], ["Lowest", sorted.slice(-5).reverse()]].forEach(([t, list]) => {
+      const h = document.createElement("h3"); h.textContent = t; side.append(h);
+      const ol = document.createElement("ol");
+      list.forEach((c) => { const li = document.createElement("li"); li.append(document.createTextNode(c.county + " ")); const s = document.createElement("span"); s.textContent = m.fmt(c[m.id]); li.append(s); ol.append(li); });
+      side.append(ol);
+    });
+  }
+  sel.addEventListener("change", draw); draw();
+
+  const top5 = d.counties.slice().sort((a, b) => b.population - a.population).slice(0, 5);
+  const share5 = (100 * d3.sum(top5, (c) => c.population)) / d.kenya_population;
+  const byNet = d.counties.slice().sort((a, b) => b.internet_pct - a.internet_pct);
+  const facts = [
+    [share5.toFixed(0) + "%", `of Kenyans live in the five biggest counties: ${top5.map((c) => c.county).join(", ")}`],
+    [Math.round(byNet[0].internet_pct / byNet.at(-1).internet_pct) + "x", `the internet use of ${byNet.at(-1).county} (${pct(byNet.at(-1).internet_pct)}) in ${byNet[0].county} (${pct(byNet[0].internet_pct)})`],
+    ["r = " + d.corr_internet_urban.toFixed(2), "between a county's share of town dwellers and its internet use"],
+  ];
+  const fe = document.getElementById("facts");
+  facts.forEach(([b, t]) => { const div = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const sp = document.createElement("span"); sp.textContent = t; div.append(bb, sp); fe.append(div); });
+
+  const gap = d.counties.slice().sort((a, b) => b.internet_gender_gap_pts - a.internet_gender_gap_pts).slice(0, 10);
+  C.hbars(document.getElementById("c2"), {
+    items: gap.map((c) => ({ label: c.county, value: c.internet_gender_gap_pts, color: C.color(1), note: `men ${pct(c.internet_men_pct)}, women ${pct(c.internet_women_pct)}` })),
+    fmt: (v) => v.toFixed(1) + " pts", valueName: "Gap, men minus women", labelName: "County", tableEl: document.getElementById("t2"),
+  });
+
+  C.table(document.getElementById("all"), ["County", "Population", "Per km²", "In towns", "Own a phone", "Use internet", "Cook with LPG", "Cook with firewood"],
+    d.counties.map((c) => [c.county, f0(c.population), f0(c.density_per_km2), pct(c.urban_pct), pct(c.phone_pct), pct(c.internet_pct), pct(c.lpg_pct), pct(c.firewood_pct)]));
+});
+</script>
+</body>
+</html>

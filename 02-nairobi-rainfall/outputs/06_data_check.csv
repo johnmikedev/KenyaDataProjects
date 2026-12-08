@@ -1,0 +1,2 @@
+first_day,last_day,days,expected_days,rows_with_gaps
+1981-01-01,2025-12-31,16436,16436,0.0
