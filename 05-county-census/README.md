@@ -8,7 +8,7 @@ Population, towns, mobile phones, internet use and cooking fuel for every county
 
 - The five biggest counties (Nairobi, Kiambu, Nakuru, Kakamega, Bungoma) hold **26.3%** of Kenya's 47.6 million people.
 - **52.4% of people in Nairobi** used the internet, against **6.9% in Turkana**. Mandera, West Pokot, Marsabit and Wajir are all under 9%.
-- Across counties, internet use tracks the share of people in towns (r = 0.78) and cooking with LPG even more closely (r = 0.95). Both follow income.
+- Across counties, internet use tracks the share of people in towns (r = 0.78) and cooking with LPG even more closely (r = 0.95). That shows they rise together, not that one causes the other.
 - Men are more likely to be online than women in every county. The widest gaps are in Lamu, Bomet and Kericho, about 8 percentage points.
 
 ## The data problem I found
