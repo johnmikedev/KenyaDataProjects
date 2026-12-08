@@ -1,6 +1,6 @@
 # Kenya's electricity mix, 2000 to 2025
 
-**[Interactive page](https://johnmikedev.github.io/kenya-data-projects/03-electricity-mix/)**
+**[Interactive page](https://johnmikedev.github.io/Kenya_Data_Projects/03_Electricity_Mix/)**
 
 Where Kenya's power comes from, year by year, and how that compares with other countries.
 

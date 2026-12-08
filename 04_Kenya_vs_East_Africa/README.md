@@ -1,6 +1,6 @@
 # Kenya against its East African neighbours, 1990 to 2025
 
-**[Interactive page](https://johnmikedev.github.io/kenya-data-projects/04-kenya-vs-east-africa/)** | **[Excel workbook](kenya-vs-east-africa.xlsx)**
+**[Interactive page](https://johnmikedev.github.io/Kenya_Data_Projects/04_Kenya_vs_East_Africa/)** | **[Excel workbook](Kenya_vs_East_Africa.xlsx)**
 
 Ten World Bank indicators for Kenya, Tanzania, Uganda, Rwanda and Ethiopia, plus the Sub-Saharan Africa average.
 

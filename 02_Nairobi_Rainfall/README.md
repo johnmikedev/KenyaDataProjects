@@ -1,6 +1,6 @@
 # 45 years of Nairobi rain, 1981 to 2025
 
-**[Interactive page](https://johnmikedev.github.io/kenya-data-projects/02-nairobi-rainfall/)**
+**[Interactive page](https://johnmikedev.github.io/Kenya_Data_Projects/02_Nairobi_Rainfall/)**
 
 Daily rain and temperature for central Nairobi, split into the long rains (March to May) and the short rains (October to December).
 

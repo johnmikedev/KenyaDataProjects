@@ -1,6 +1,6 @@
 # Maize prices across Kenya's markets, 2006 to 2020
 
-**[Interactive page](https://johnmikedev.github.io/kenya-data-projects/01-maize-prices/)**
+**[Interactive page](https://johnmikedev.github.io/Kenya_Data_Projects/01_Maize_Prices/)**
 
 Eldoret is in Kenya's maize belt. I compared wholesale maize prices in Nairobi, Mombasa and Kisumu with Eldoret month by month, and looked at what four dryland towns pay at the shop.
 

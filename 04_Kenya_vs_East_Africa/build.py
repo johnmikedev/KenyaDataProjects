@@ -5,7 +5,7 @@
 Reads data/world_bank_wdi.csv. Writes:
   outputs/01_scorecard.csv          Kenya's latest value, change since 2000, rank among 5 countries
   outputs/02_wide_<indicator>.csv   one table per indicator, years down, countries across
-  kenya-vs-east-africa.xlsx         the same tables plus a scorecard built from live formulas
+  Kenya_vs_East_Africa.xlsx         the same tables plus a scorecard built from live formulas
   dashboard.json                    data for the interactive page
 Needs: pip install pandas openpyxl
 """
@@ -140,8 +140,8 @@ for c, wdt in zip("ABCDEFGHI", (28, 20, 8, 12, 14, 16, 18, 14, 14)):
     ws.column_dimensions[c].width = wdt
 ws.cell(row=5 + len(INDICATORS) + 1, column=1,
         value="Rank and best-of-5 use the latest year all five countries report. n/a: no clear better direction (urban share, agriculture share).").font = Font(italic=True, color="666666")
-wb.save(HERE / "kenya-vs-east-africa.xlsx")
-print("\nwrote kenya-vs-east-africa.xlsx")
+wb.save(HERE / "Kenya_vs_East_Africa.xlsx")
+print("\nwrote Kenya_vs_East_Africa.xlsx")
 
 # ---- dashboard data -------------------------------------------------------
 dash = {
