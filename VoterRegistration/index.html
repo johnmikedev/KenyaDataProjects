@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's on Kenya's voter register, county by county | Michael Macharia</title>
+<meta name="description" content="Kenya's voter register of 8 December 2026 set against the adults counted in the 2019 census, county by county and by age.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="../assets/charts.js"></script>
+<style>
+  .mapgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side h3 { font-size: 15px; margin: 4px 0 6px; }
+  .side ol { margin: 0 0 16px; padding-left: 22px; font-size: 14.5px; }
+  .side li { padding: 2px 0; font-variant-numeric: tabular-nums; }
+  .side li span { color: var(--ink-2); }
+  @media (max-width: 820px) { .mapgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a href="../">Michael Macharia</a>
+  <nav><a href="../">All projects</a><a href="https://github.com/johnmikedev/KenyaDataProjects/tree/main/VoterRegistration">Code and data</a><a href="https://datafolio.online">Datafolio</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="lede">
+    <p class="kicker">SQL in DuckDB, on IEBC's register of 8 December 2026, the 2019 census and WHO life tables</p>
+    <h1>Only 56% of Kenyans aged 18 to 35 are on the voter register. Over 35, it has 108 voters for every 100 people.</h1>
+    <p id="lede"></p>
+  </section>
+
+  <section class="panel main">
+    <h2 id="mtitle"></h2>
+    <p class="sub" id="msub"></p>
+    <div class="controls"><label for="metric">Show</label><select id="metric"></select></div>
+    <div class="mapgrid">
+      <div class="chart" id="map"></div>
+      <div class="side" id="side"></div>
+    </div>
+    <p class="note">Shading splits the 47 counties into six equal-sized groups, light to dark. Hover or tab to a county for its figure.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Where young adults are least likely to be registered</h2>
+    <p class="sub">Share of people aged 18 to 35 on the register, the 15 lowest counties. The note on each bar gives the rate for people 36 and over in the same county.</p>
+    <div class="chart" id="c2"></div>
+    <div id="t2"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Young women trail young men in most counties</h2>
+    <p class="sub">Percentage points between the share of men aged 18 to 35 who are registered and the share of women that age, the 15 widest gaps.</p>
+    <div class="chart" id="c4"></div>
+    <div id="t4"></div>
+  </section>
+
+  <section class="panel">
+    <h2>New voters against people who came of age</h2>
+    <p class="sub">Net new voters since the 2022 register, per 100 people who turned 18 in that time. The 15 lowest counties.</p>
+    <div class="chart" id="c5"></div>
+    <div id="t5"></div>
+  </section>
+
+  <section class="panel">
+    <h2>More older voters than older residents</h2>
+    <p class="sub">Registered voters aged 36 and over, as a share of people that age living in the county. The dashed line is 100%.</p>
+    <div class="chart" id="c3"></div>
+    <div id="t3"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Every county</h2>
+    <p class="sub">Lowest share of all adults registered first.</p>
+    <div id="all"></div>
+  </section>
+
+  <section class="write">
+    <h2>How I did it</h2>
+    <p>IEBC released the register on 15 December 2026, counted up to 8 December. Its annex splits every county by age (18 to 35, 36 and over) and sex, and the 47 counties add up to 25,425,975 voters. That's 16,774 short of the national 25,442,749 because voters abroad and in prisons aren't in any county.</p>
+    <p>For people I used the 2019 census, which counts everyone by single year of age in every county. Someone who was 11 on census night in August 2019 turned 18 by August 2026, so I aged every 2019 cohort forward 7.3 years. Then I took out the people who would have died since, using WHO's probability of dying at each age in Kenya for 2019 to 2023, separately for men and women. That takes about 2.1 million people off the 2019 count, most of them older.</p>
+    <p>For new voters I compared each county's register now with its 2022 register, and set that against the people who turned 18 after the 2022 register closed (aged 11 to 15 in 2019).</p>
+    <h2>What to keep in mind</h2>
+    <ul>
+      <li>Going over 100% doesn't say why. People register where they grew up and live somewhere else, voters who have died stay on the roll until IEBC removes them, the census can miss people, and ages on ID cards don't always match ages given to census takers. This data can't tell these apart. IEBC plans an independent audit of the register between February and March 2027.</li>
+      <li>Even with no deaths taken out at all, 18 counties have more voters aged 36 and over than the census counted people that age in 2019.</li>
+      <li>Death rates are national. I applied the same rates to every county.</li>
+      <li>People who moved counties since 2019 are counted where they lived in 2019. That matters most for young people moving to Nairobi and other towns.</li>
+      <li>New voters are net: a county's register now minus its 2022 register, after transfers in and out and anyone removed.</li>
+      <li>The register is IEBC's interim one and will change before the August 2027 election.</li>
+    </ul>
+    <h2>Run it yourself</h2>
+    <p><code>pip install duckdb pandas</code>, then <code>python run.py</code> in this folder.</p>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">Data: Independent Electoral and Boundaries Commission, register of voters as at 8 December 2026 (press release annex, and 2022 county figures via thenumbers.co.ke). WHO Global Health Observatory life tables for Kenya. Kenya National Bureau of Statistics, 2019 Kenya Population and Housing Census, Volume III, via the rKenyaCensus package. County boundaries: kenya-election-data by Mikel Maron. Analysis and page by Michael Macharia.</div></footer>
+
+<script>
+Promise.all([fetch("dashboard.json").then((r) => r.json()), fetch("counties.min.geojson").then((r) => r.json())]).then(([d, geo]) => {
+  const C = window.Charts, f0 = d3.format(","), pct = (v) => v.toFixed(1) + "%";
+  const n = d.national;
+  document.getElementById("lede").textContent =
+    `IEBC's register had ${f0(n.registered)} voters in Kenya's 47 counties on 8 December 2026. I set it against the 2019 census, aged forward to 2026 with deaths taken out. ${pct(n.pct_18_35)} of people aged 18 to 35 are registered, and young women (${pct(n.pct_women_18_35)}) trail young men (${pct(n.pct_men_18_35)}). Among people 36 and over the register holds ${pct(n.pct_36_plus)} of the population, and ${d.over_100.length} of the 47 counties go over 100%.`;
+
+  const METRICS = [
+    { id: "pct_18_35", name: "18 to 35 year olds on the register", sub: "Registered voters aged 18 to 35 as a share of people that age.", fmt: pct },
+    { id: "pct_registered", name: "Adults on the register", sub: "Registered voters as a share of everyone 18 or over now (2019 census aged forward, deaths taken out).", fmt: pct },
+    { id: "pct_women_18_35", name: "Women 18 to 35 on the register", sub: "Registered women aged 18 to 35 as a share of women that age.", fmt: pct },
+    { id: "pct_36_plus", name: "36 and over on the register", sub: "Registered voters aged 36 and over as a share of people that age. Above 100% means more voters than residents of that age.", fmt: pct },
+    { id: "new_per_100_eligible", name: "New voters per 100 who came of age", sub: "Net new voters since the 2022 register per 100 people who turned 18 after it closed.", fmt: (v) => v.toFixed(0) },
+    { id: "not_registered", name: "Adults not registered", sub: "Adults now, from the 2019 census, minus registered voters.", fmt: (v) => f0(v) },
+  ];
+  const sel = document.getElementById("metric");
+  METRICS.forEach((m, i) => { const o = document.createElement("option"); o.value = i; o.textContent = m.name; sel.append(o); });
+  const key = (c) => c.county.toUpperCase().replace(/['’]/g, "").replace(/[\s/\-]+/g, " ").replace("NAIROBI CITY", "NAIROBI");
+
+  function draw() {
+    const m = METRICS[+sel.value];
+    document.getElementById("mtitle").textContent = m.name;
+    document.getElementById("msub").textContent = m.sub;
+    C.choropleth(document.getElementById("map"), {
+      geo, legendTitle: m.name, fmt: m.fmt,
+      rows: d.counties.map((c) => ({ key: key(c), name: c.county, value: c[m.id], extra: [{ label: "Registered", value: f0(c.registered) }] })),
+    });
+    const side = document.getElementById("side");
+    side.replaceChildren();
+    const sorted = d.counties.slice().sort((a, b) => b[m.id] - a[m.id]);
+    [["Highest", sorted.slice(0, 5)], ["Lowest", sorted.slice(-5).reverse()]].forEach(([t, list]) => {
+      const h = document.createElement("h3"); h.textContent = t; side.append(h);
+      const ol = document.createElement("ol");
+      list.forEach((c) => { const li = document.createElement("li"); li.append(document.createTextNode(c.county + " ")); const s = document.createElement("span"); s.textContent = m.fmt(c[m.id]); li.append(s); ol.append(li); });
+      side.append(ol);
+    });
+  }
+  sel.addEventListener("change", draw); draw();
+
+  const young = d.counties.slice().sort((a, b) => a.pct_18_35 - b.pct_18_35).slice(0, 15);
+  C.hbars(document.getElementById("c2"), {
+    items: young.map((c) => ({ label: c.county, value: c.pct_18_35, color: C.color(0), note: `36 and over ${pct(c.pct_36_plus)}` })),
+    fmt: pct, valueName: "18 to 35 registered", labelName: "County", tableEl: document.getElementById("t2"),
+  });
+
+  C.hbars(document.getElementById("c4"), {
+    items: d.women_men.slice(0, 15).map((c) => ({ label: c.county, value: c.gap_pts, color: C.color(0), note: `men ${pct(c.pct_men_18_35)}, women ${pct(c.pct_women_18_35)}` })),
+    fmt: (v) => v.toFixed(1) + " pts", valueName: "Gap, men minus women", labelName: "County", tableEl: document.getElementById("t4"),
+  });
+
+  C.hbars(document.getElementById("c5"), {
+    items: d.keeping_up.slice(0, 15).map((c) => ({ label: c.county, value: c.new_per_100_eligible, color: C.color(0), note: `${f0(c.new_since_2022)} new voters, ${f0(c.newly_eligible)} came of age` })),
+    fmt: (v) => v.toFixed(0), valueName: "New voters per 100", labelName: "County", tableEl: document.getElementById("t5"),
+  });
+
+  C.hbars(document.getElementById("c3"), {
+    items: d.over_100.map((c) => ({ label: c.county, value: c.pct_36_plus, color: C.color(1), note: `${f0(c.registered_36_plus)} voters, ${f0(c.adults_36_plus)} people` })),
+    fmt: pct, refValue: 100, valueName: "36 and over registered", labelName: "County", tableEl: document.getElementById("t3"),
+  });
+
+  C.table(document.getElementById("all"), ["County", "Registered", "Adults now (est.)", "18 to 35", "Women 18 to 35", "Men 18 to 35", "36 and over", "New since 2022", "Per 100 who came of age"],
+    d.counties.map((c) => [c.county, f0(c.registered), f0(c.adults), pct(c.pct_18_35), pct(c.pct_women_18_35), pct(c.pct_men_18_35), pct(c.pct_36_plus), f0(c.new_since_2022), c.new_per_100_eligible.toFixed(0)]));
+});
+</script>
+</body>
+</html>

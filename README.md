@@ -1,6 +1,6 @@
 # Kenya Data Projects
 
-This repo has five analysis projects I did on public data about Kenya. Each folder has the raw data, the code that produces every number and an interactive page with the charts.
+This repo has six analysis projects I did on public data about Kenya. Each folder has the raw data, the code that produces every number and an interactive page with the charts.
 
 Live pages: [johnmikedev.github.io/KenyaDataProjects](https://johnmikedev.github.io/KenyaDataProjects/)
 
@@ -8,6 +8,7 @@ Live pages: [johnmikedev.github.io/KenyaDataProjects](https://johnmikedev.github
 
 | Project | What I found | Tools | Data |
 | --- | --- | --- | --- |
+| [Voter register](VoterRegistration) | Only 56% of 18 to 35 year olds are registered, while the register has 108 voters aged 36 and over for every 100 people that age | SQL (DuckDB) | IEBC register December 2026, KNBS 2019 census, WHO life tables |
 | [Maize prices](MaizePrices) | Kisumu paid 26% more than Eldoret for the same bag of maize, month for month | SQL (DuckDB) | World Food Programme, 2006 to 2020 |
 | [Nairobi rainfall](NairobiRainfall) | The 2019 short rains were almost seven times a normal season | SQL (DuckDB) | Open-Meteo / ERA5, 1981 to 2025 |
 | [Electricity mix](ElectricityMix) | Geothermal overtook hydro in 2015 and now makes 46% of Kenya's power | Python, pandas | Our World in Data, 2000 to 2025 |
@@ -26,4 +27,4 @@ To look at the pages on your own computer, run `python -m http.server` in this f
 
 The code is MIT licensed. Each dataset keeps its own licence, which is listed in that project's README.
 
-Michael Macharia, Nairobi. [LinkedIn](https://www.linkedin.com/in/michael-macharia-82a731415/) | [Datafolio](https://datafolio.online)
+Michael Macharia, Nairobi. [LinkedIn](https://www.linkedin.com/in/michaelmachariadata/) | [Datafolio](https://datafolio.online)
